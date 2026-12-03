@@ -35,4 +35,8 @@ mod test_concat {
 	}
 }
 
-fn main() {}
+fn main() {
+	let s1 = String::from("Hello");
+	let s2 = String::from(" World!");
+	println!("Power concat of '{s1}' and '{s2}': '{}'", power_concat(&s1, 10))
+}

@@ -65,4 +65,8 @@ mod test_concat {
 	}
 }
 
-fn main() {}
+fn main() {
+	let s1 = String::from("Hello");
+	let s2 = String::from(" World!");
+	println!("Concat of '{s1}' and '{s2}': '{}'", concat(&s1, &s2))
+}
