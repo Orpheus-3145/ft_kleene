@@ -1,12 +1,12 @@
 fn kleene_star_card(n_symbols: usize, len: usize) -> usize {
-	let mut tot: usize = 0;		// kleene start always has the empty word
+	let mut tot: usize = 0;
 	for i in 0..len + 1 {
-		tot += tot.strict_add(n_symbols.strict_pow(i as u32));
+		tot = tot.strict_add(n_symbols.strict_pow(i as u32));
 	}
 	tot
 }
 
-fn kleene_star_gen(s: &str, len: usize) -> Vec<String> {
+fn kleene_star(s: &str, len: usize) -> Vec<String> {
 	let chars: Vec<char> = s.chars().collect();		// symbols
 	let n_symbols = chars.len();				// n symbols
 
@@ -43,6 +43,61 @@ fn kleene_star_gen(s: &str, len: usize) -> Vec<String> {
 }
 
 
+#[cfg(test)]
+mod test_kleene {
+	use super::kleene_star_card;
+	use super::kleene_star;
+
+	#[test]
+	fn kleene_star_n3_k2() {
+		let alphabet = "abc";
+		let len = 2;
+		assert_eq!(13, kleene_star_card(alphabet.chars().count(), len));
+		assert_eq!(vec!["", "a", "b", "c", "aa", "ab", "ac", "ba", "bb", "bc", "ca", "cb", "cc"], kleene_star(&alphabet, len));
+	}
+
+	#[test]
+	fn kleene_star_n2_k2() {
+		let alphabet = "ab";
+		let len = 2;
+		assert_eq!(7, kleene_star_card(alphabet.chars().count(), len));
+		assert_eq!(vec!["", "a", "b", "aa", "ab", "ba", "bb"], kleene_star(&alphabet, len));
+	}
+
+	#[test]
+	fn kleene_star_n1_k3() {
+		let alphabet = "a";
+		let len = 3;
+		assert_eq!(4, kleene_star_card(alphabet.chars().count(), len));
+		assert_eq!(vec!["", "a", "aa", "aaa"], kleene_star(&alphabet, len));
+	}
+
+	#[test]
+	fn kleene_star_n0_k1() {
+		let alphabet = "";
+		let len = 1;
+		assert_eq!(1, kleene_star_card(alphabet.chars().count(), len));
+		assert_eq!(vec![""], kleene_star(&alphabet, len));
+	}
+
+	#[test]
+	fn kleene_star_n3_k0() {
+		let alphabet = "abc";
+		let len = 0;
+		assert_eq!(1, kleene_star_card(alphabet.chars().count(), len));
+		assert_eq!(vec![""], kleene_star(&alphabet, len));
+	}
+
+	#[test]
+	fn kleene_star_n0_k0() {
+		let alphabet = "";
+		let len = 0;
+		assert_eq!(1, kleene_star_card(alphabet.chars().count(), len));
+		assert_eq!(vec![""], kleene_star(&alphabet, len));
+	}
+}
+
+
 fn main() {
 	let alphabet = "abc";
 	let len = 2;
@@ -51,7 +106,7 @@ fn main() {
 	let chars: Vec<char> = alphabet.chars().collect();		// symbols
 	let n_symbols = chars.len();	
 	println!("Number of different combinations: {}", kleene_star_card(n_symbols, len));
-	let kleene = kleene_star_gen(&alphabet, len);
+	let kleene = kleene_star(&alphabet, len);
 	for item in &kleene {
 		println!("\tword: '{item}'");
 	}
