@@ -1,5 +1,34 @@
+use std::alloc::{alloc, handle_alloc_error, Layout};
+
 fn concat(s1: &str, s2: &str) -> String {
-	format!("{s1}{s2}")
+	let len1 = s1.len();
+	let len2 = s2.len();
+	let tot = len1.checked_add(len2).expect("overflow!");
+
+	if tot == 0 {
+		return String::new();
+	}
+	let buffer = Layout::array::<u8>(tot).expect("too much memory requested");
+
+	unsafe {
+		let buf: *mut u8 = alloc(buffer);
+		if buf.is_null() {
+			handle_alloc_error(buffer);
+		}
+
+		let buf1 = s1.as_ptr();
+		for i in 0..len1 {
+			*buf.add(i) = *buf1.add(i);
+		}
+
+		let buf2 = s2.as_ptr();
+		for i in 0..len2 {
+			*buf.add(len1 + i) = *buf2.add(i);
+		}
+
+		String::from_raw_parts(buf, tot, tot)
+	}
+
 }
 
 #[cfg(test)]

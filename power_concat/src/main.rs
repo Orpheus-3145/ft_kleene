@@ -1,5 +1,27 @@
-fn power_concat(s1: &str, n: usize) -> String {
-    String::from(s1).repeat(n)
+use std::alloc::{alloc, handle_alloc_error, Layout};
+
+fn power_concat(s: &str, n: usize) -> String {
+	let tot = s.len() * n;
+
+	if tot == 0 {
+		return String::new();
+	}
+	let buffer = Layout::array::<u8>(tot).expect("too much memory requested");
+
+	unsafe {
+		let buf: *mut u8 = alloc(buffer);
+		if buf.is_null() {
+			handle_alloc_error(buffer);
+		}
+
+		let s_buff = s.as_ptr();
+		for j in 0..n {
+			for i in 0..s.len() {
+				*buf.add(j * s.len() + i) = *s_buff.add(i);
+			}
+		}
+		String::from_raw_parts(buf, tot, tot)
+	}
 }
 
 #[cfg(test)]
@@ -37,6 +59,6 @@ mod test_concat {
 
 fn main() {
 	let s1 = String::from("Hello");
-	let s2 = String::from(" World!");
-	println!("Power concat of '{s1}' and '{s2}': '{}'", power_concat(&s1, 10))
+	let n: usize = 10;
+	println!("Concatenating '{s1}' {n} times: '{}'", power_concat(&s1, n))
 }
